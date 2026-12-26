@@ -13,10 +13,10 @@ import platform.UIKit.UISheetPresentationControllerDetentIdentifierMedium
 import platform.UIKit.sheetPresentationController
 
 /** UIKit hosts KiraSheet in a presentation controller whose surface must stay painted. */
-internal actual val sheetFillsPresentationSurface: Boolean = true
+actual val sheetFillsPresentationSurface: Boolean = true
 
 @OptIn(ExperimentalForeignApi::class)
-internal actual fun dismissPlatformKeyboard() {
+actual fun dismissPlatformKeyboard() {
     UIApplication.sharedApplication.sendAction(
         NSSelectorFromString("resignFirstResponder"),
         to = null,
@@ -26,7 +26,7 @@ internal actual fun dismissPlatformKeyboard() {
 }
 
 @Composable
-internal actual fun ConfigureKiraSheetPresentation(preferHalfHeight: Boolean) {
+actual fun ConfigureKiraSheetPresentation(preferHalfHeight: Boolean) {
     val controller = LocalUIViewController.current
     LaunchedEffect(controller, preferHalfHeight) {
         var sheet = controller.presentedViewController?.sheetPresentationController
