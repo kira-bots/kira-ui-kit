@@ -1,14 +1,46 @@
 package dev.kira.ui.kit.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import dev.kira.ui.kit.theme.Kira
 import dev.kira.ui.kit.theme.KiraSpacing
 import kotlin.math.roundToInt
+
+/** Clean editorial section header with optional leading icon slot. */
+@Composable
+fun KiraSectionHeading(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            leadingIcon?.invoke()
+            Text(title, modifier = Modifier.weight(1f), style = Kira.typography.title, color = Kira.colors.onSurface)
+        }
+        if (!subtitle.isNullOrBlank()) {
+            Text(subtitle, modifier = Modifier.fillMaxWidth(), style = Kira.typography.caption, color = Kira.colors.onSurfaceVariant)
+        }
+    }
+}
 
 /** Keep both the section introduction and its action readable on compact or large-type screens. */
 @Composable
@@ -17,7 +49,7 @@ fun KiraSectionActionHeader(title: String, subtitle: String, action: @Composable
     Layout(
         modifier = Modifier.fillMaxWidth(),
         content = {
-            KiraSectionHeader(title, subtitle = subtitle)
+            KiraSectionHeading(title, subtitle = subtitle)
             Box { action() }
         },
     ) { measurables, constraints ->
