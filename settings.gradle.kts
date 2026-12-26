@@ -34,8 +34,6 @@ dependencyResolutionManagement {
     }
 }
 
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-
 rootProject.name = "kira-ui-kit"
 
 include(":kira-markdown")

@@ -35,7 +35,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.kiraMarkdown)
+            api(project(":kira-markdown"))
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)
