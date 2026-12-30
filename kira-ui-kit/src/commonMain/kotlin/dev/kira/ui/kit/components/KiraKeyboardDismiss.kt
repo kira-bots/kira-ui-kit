@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -32,13 +33,16 @@ fun Modifier.kiraDismissKeyboardOnEmptyTap(
 ): Modifier {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val dismissAction: () -> Unit = {
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-        dismissPlatformKeyboard()
-        onDismissKeyboard?.invoke()
+    val currentOnDismissKeyboard = rememberUpdatedState(onDismissKeyboard)
+    val dismissAction = remember(focusManager, keyboardController) {
+        {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+            dismissPlatformKeyboard()
+            currentOnDismissKeyboard.value?.invoke()
+        }
     }
-    val scrollConnection = remember(focusManager, keyboardController, dismissOnScrollDown, onDismissKeyboard) {
+    val scrollConnection = remember(dismissAction, dismissOnScrollDown) {
         if (!dismissOnScrollDown) {
             null
         } else {
@@ -52,7 +56,7 @@ fun Modifier.kiraDismissKeyboardOnEmptyTap(
             }
         }
     }
-    val tapModifier = this.pointerInput(focusManager, keyboardController, onDismissKeyboard) {
+    val tapModifier = this.pointerInput(dismissAction) {
         val maxSlopPx = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)

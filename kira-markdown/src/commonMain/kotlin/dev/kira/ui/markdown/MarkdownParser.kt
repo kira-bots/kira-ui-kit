@@ -1,13 +1,24 @@
 package dev.kira.ui.markdown
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 sealed interface MarkdownBlock {
+    @Immutable
     data class Paragraph(val text: String) : MarkdownBlock
+    @Immutable
     data class Heading(val level: Int, val text: String) : MarkdownBlock
+    @Immutable
     data class Bullet(val text: String, val indentLevel: Int = 0) : MarkdownBlock
+    @Immutable
     data class OrderedItem(val number: String, val text: String, val indentLevel: Int = 0) : MarkdownBlock
+    @Immutable
     data class Quote(val text: String) : MarkdownBlock
+    @Immutable
     data object HorizontalRule : MarkdownBlock
+    @Immutable
     data class Table(val headers: List<String>, val rows: List<List<String>>) : MarkdownBlock
+    @Immutable
     data class Code(val language: String, val content: String) : MarkdownBlock
 }
 

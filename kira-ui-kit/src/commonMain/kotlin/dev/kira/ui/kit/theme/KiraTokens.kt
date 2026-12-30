@@ -1,5 +1,6 @@
 package dev.kira.ui.kit.theme
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -99,11 +100,16 @@ object KiraRadius {
     val xl: Dp = 22.dp
 }
 
-/** Motion durations in milliseconds. With reduced motion, movement becomes a fade of [SHORT_MS]. */
+/** Motion durations (ms) and Material 3 easing tokens. With reduced motion, movement becomes a fade of [SHORT_MS]. */
 object KiraMotion {
     const val SHORT_MS: Int = 120
     const val MEDIUM_MS: Int = 200
     const val LONG_MS: Int = 320
+
+    val EasingEmphasized: CubicBezierEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    val EasingEmphasizedDecelerate: CubicBezierEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+    val EasingEmphasizedAccelerate: CubicBezierEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+    val EasingStandard: CubicBezierEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 }
 
 /** WCAG 2.x relative luminance and contrast ratio, enforced by [KiraContrastTest]. */

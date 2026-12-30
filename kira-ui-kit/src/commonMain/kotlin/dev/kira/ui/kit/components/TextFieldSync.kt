@@ -1,5 +1,6 @@
 package dev.kira.ui.kit.components
 
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
  * leave "ki". This holds the typed text, treats an external value that matches one of its own pending edits as an
  * echo, and adopts any other external value (Clear, reset) as a real change.
  */
+@Stable
 class TextFieldSync(initial: String) {
     private var text: String = initial
     private var lastExternal: String = initial

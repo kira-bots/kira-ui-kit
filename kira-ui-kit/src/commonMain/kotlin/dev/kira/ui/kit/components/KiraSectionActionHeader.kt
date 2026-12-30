@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.kira.ui.kit.theme.Kira
 import dev.kira.ui.kit.theme.KiraSpacing
@@ -31,23 +33,40 @@ fun KiraSectionHeading(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(KiraSpacing.s),
         ) {
             leadingIcon?.invoke()
-            Text(title, modifier = Modifier.weight(1f), style = Kira.typography.title, color = Kira.colors.onSurface)
+            Text(
+                text = title,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { heading() },
+                style = Kira.typography.title,
+                color = Kira.colors.onSurface,
+            )
         }
         if (!subtitle.isNullOrBlank()) {
-            Text(subtitle, modifier = Modifier.fillMaxWidth(), style = Kira.typography.caption, color = Kira.colors.onSurfaceVariant)
+            Text(
+                text = subtitle,
+                modifier = Modifier.fillMaxWidth(),
+                style = Kira.typography.caption,
+                color = Kira.colors.onSurfaceVariant,
+            )
         }
     }
 }
 
 /** Keep both the section introduction and its action readable on compact or large-type screens. */
 @Composable
-fun KiraSectionActionHeader(title: String, subtitle: String, action: @Composable () -> Unit) {
+fun KiraSectionActionHeader(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit,
+) {
     val fontScale = LocalDensity.current.fontScale
     Layout(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         content = {
             KiraSectionHeading(title, subtitle = subtitle)
             Box { action() }

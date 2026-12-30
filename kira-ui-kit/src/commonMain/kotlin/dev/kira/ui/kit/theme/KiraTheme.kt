@@ -28,8 +28,20 @@ data class KiraTypography(
     val caption: TextStyle = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal),
 )
 
+private val DefaultKiraTypography = KiraTypography()
+private val DefaultMaterialTypography = Typography(
+    headlineSmall = DefaultKiraTypography.display,
+    titleLarge = DefaultKiraTypography.title,
+    titleMedium = DefaultKiraTypography.title.copy(fontSize = 15.5.sp),
+    bodyLarge = DefaultKiraTypography.body,
+    bodyMedium = DefaultKiraTypography.body.copy(fontSize = 14.sp),
+    labelLarge = DefaultKiraTypography.label,
+    labelMedium = DefaultKiraTypography.caption,
+    bodySmall = DefaultKiraTypography.caption,
+)
+
 val LocalKiraColors = staticCompositionLocalOf { KiraColors.Dark }
-val LocalKiraTypography = staticCompositionLocalOf { KiraTypography() }
+val LocalKiraTypography = staticCompositionLocalOf { DefaultKiraTypography }
 
 /** Accessors for the current theme, in the style of `MaterialTheme`. */
 object Kira {
@@ -45,27 +57,14 @@ object Kira {
 @Composable
 fun KiraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (dark) KiraColors.Dark else KiraColors.Light
-    val typography = remember { KiraTypography() }
     val scheme = remember(colors) { colors.toMaterial() }
-    val material = remember(typography) {
-        Typography(
-            headlineSmall = typography.display,
-            titleLarge = typography.title,
-            titleMedium = typography.title.copy(fontSize = 15.5.sp),
-            bodyLarge = typography.body,
-            bodyMedium = typography.body.copy(fontSize = 14.sp),
-            labelLarge = typography.label,
-            labelMedium = typography.caption,
-            bodySmall = typography.caption,
-        )
-    }
     val reducedMotion = systemReducesMotion()
     CompositionLocalProvider(
         LocalKiraColors provides colors,
-        LocalKiraTypography provides typography,
+        LocalKiraTypography provides DefaultKiraTypography,
         LocalKiraReducedMotion provides reducedMotion,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = material, content = content)
+        MaterialTheme(colorScheme = scheme, typography = DefaultMaterialTypography, content = content)
     }
 }
 
