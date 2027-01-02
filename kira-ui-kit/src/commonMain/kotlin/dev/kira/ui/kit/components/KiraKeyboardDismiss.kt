@@ -13,9 +13,22 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+
+private class ScrollDismissLatch {
+    var dismissedInCurrentDrag: Boolean = false
+    var accumulatedDownwardPx: Float = 0f
+
+    fun reset() {
+        dismissedInCurrentDrag = false
+        accumulatedDownwardPx = 0f
+    }
+}
 
 /**
  * Dismisses the software keyboard cleanly when the user taps non-interactive empty space (or
@@ -25,6 +38,10 @@ import kotlin.math.abs
  * Uses [PointerEventPass.Final] so child clickables, text fields, switches, and scrollables
  * always consume their gestures first; only an unconsumed tap (with minimal pointer travel)
  * clears focus and invokes [dismissPlatformKeyboard].
+ *
+ * Scroll-down dismissal uses a density-scaled 8dp threshold and fires at most once per drag
+ * gesture (resetting on new pointer-down or fling end) so iOS `resignFirstResponder` is never
+ * spammed at 60–120Hz during scrolling.
  */
 @Composable
 fun Modifier.kiraDismissKeyboardOnEmptyTap(
@@ -33,6 +50,8 @@ fun Modifier.kiraDismissKeyboardOnEmptyTap(
 ): Modifier {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val density = LocalDensity.current
+    val scrollDismissThresholdPx = remember(density) { with(density) { 8.dp.toPx() } }
     val currentOnDismissKeyboard = rememberUpdatedState(onDismissKeyboard)
     val dismissAction = remember(focusManager, keyboardController) {
         {
@@ -42,24 +61,41 @@ fun Modifier.kiraDismissKeyboardOnEmptyTap(
             currentOnDismissKeyboard.value?.invoke()
         }
     }
-    val scrollConnection = remember(dismissAction, dismissOnScrollDown) {
+    val dragLatch = remember(focusManager, dismissOnScrollDown) { ScrollDismissLatch() }
+    val scrollConnection = remember(dismissAction, dismissOnScrollDown, scrollDismissThresholdPx, dragLatch) {
         if (!dismissOnScrollDown) {
             null
         } else {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                    if (source == NestedScrollSource.UserInput && available.y > 16f) {
-                        dismissAction()
+                    if (source == NestedScrollSource.UserInput) {
+                        if (available.y > 0f) {
+                            if (!dragLatch.dismissedInCurrentDrag) {
+                                dragLatch.accumulatedDownwardPx += available.y
+                                if (dragLatch.accumulatedDownwardPx >= scrollDismissThresholdPx) {
+                                    dragLatch.dismissedInCurrentDrag = true
+                                    dismissAction()
+                                }
+                            }
+                        } else if (available.y < 0f) {
+                            dragLatch.accumulatedDownwardPx = 0f
+                        }
                     }
                     return Offset.Zero
+                }
+
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                    dragLatch.reset()
+                    return Velocity.Zero
                 }
             }
         }
     }
-    val tapModifier = this.pointerInput(dismissAction) {
+    val tapModifier = this.pointerInput(dismissAction, dragLatch) {
         val maxSlopPx = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+            dragLatch.reset()
             if (!down.isConsumed) {
                 val up = waitForUpOrCancellation(pass = PointerEventPass.Final)
                 if (up != null && !up.isConsumed) {

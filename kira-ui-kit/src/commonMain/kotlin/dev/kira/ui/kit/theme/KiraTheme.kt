@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +39,9 @@ private val DefaultMaterialTypography = Typography(
     bodySmall = DefaultKiraTypography.caption,
 )
 
+private val DarkMaterialScheme = KiraColors.Dark.toMaterial()
+private val LightMaterialScheme = KiraColors.Light.toMaterial()
+
 val LocalKiraColors = staticCompositionLocalOf { KiraColors.Dark }
 val LocalKiraTypography = staticCompositionLocalOf { DefaultKiraTypography }
 
@@ -57,7 +59,7 @@ object Kira {
 @Composable
 fun KiraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (dark) KiraColors.Dark else KiraColors.Light
-    val scheme = remember(colors) { colors.toMaterial() }
+    val scheme = if (dark) DarkMaterialScheme else LightMaterialScheme
     val reducedMotion = systemReducesMotion()
     CompositionLocalProvider(
         LocalKiraColors provides colors,
@@ -70,16 +72,52 @@ fun KiraTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
 
 private fun KiraColors.toMaterial() = if (isDark) {
     darkColorScheme(
-        primary = primary, onPrimary = onPrimary, secondary = accent, tertiary = accent,
-        background = surface, onBackground = onSurface, surface = surface, onSurface = onSurface,
-        surfaceVariant = surfaceVariant, onSurfaceVariant = onSurfaceVariant, error = danger,
-        outline = outline, scrim = scrim, surfaceContainer = surfaceVariant, surfaceContainerHigh = surfaceElevated,
+        primary = primary,
+        onPrimary = onPrimary,
+        secondary = accent,
+        onSecondary = onPrimary,
+        tertiary = accent,
+        onTertiary = onPrimary,
+        background = surface,
+        onBackground = onSurface,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        error = danger,
+        onError = surface,
+        outline = outline,
+        outlineVariant = borderSubtle,
+        scrim = scrim,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = surface,
+        surfaceContainer = surfaceVariant,
+        surfaceContainerHigh = surfaceElevated,
+        surfaceContainerHighest = surfaceElevated,
     )
 } else {
     lightColorScheme(
-        primary = primary, onPrimary = onPrimary, secondary = accent, tertiary = accent,
-        background = surface, onBackground = onSurface, surface = surface, onSurface = onSurface,
-        surfaceVariant = surfaceVariant, onSurfaceVariant = onSurfaceVariant, error = danger,
-        outline = outline, scrim = scrim, surfaceContainer = surfaceVariant, surfaceContainerHigh = surfaceElevated,
+        primary = primary,
+        onPrimary = onPrimary,
+        secondary = accent,
+        onSecondary = onPrimary,
+        tertiary = accent,
+        onTertiary = onPrimary,
+        background = surface,
+        onBackground = onSurface,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        error = danger,
+        onError = surface,
+        outline = outline,
+        outlineVariant = borderSubtle,
+        scrim = scrim,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = surface,
+        surfaceContainer = surfaceVariant,
+        surfaceContainerHigh = surfaceElevated,
+        surfaceContainerHighest = surfaceElevated,
     )
 }
